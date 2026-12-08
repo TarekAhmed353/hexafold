@@ -16,6 +16,10 @@ static int needs_return_label;
 
 static StrList pending_params;
 
+static const TacList *func_list;
+static int func_start;
+static int func_end;
+
 static int used_fmt_ld, used_fmt_c, used_fmt_s, used_fmt_g, used_in_ld, used_in_lf, used_in_c, used_bool;
 static int used_printf, used_scanf, used_putchar;
 
@@ -345,6 +349,54 @@ static void gen_unary(const Tac *t)
     }
 }
 
+static const char *address_target(const char *temp)
+{
+    for (int i = func_start; i < func_end; i++) {
+        const Tac *u = &func_list->items[i];
+        if (u->kind == T_UNARY && !strcmp(u->op, "&") && u->res && !strcmp(u->res, temp)) return u->a1;
+    }
+    return NULL;
+}
+
+static void widen_scanf_ints(void)
+{
+    if (pending_params.count == 0 || !is_string_literal(pending_params.items[0])) return;
+    const char *f = pending_params.items[0];
+    int arg = 1;
+    for (const char *p = f + 1; *p; p++) {
+        if (*p != '%') continue;
+        p++;
+        if (*p == '%') continue;
+        int suppress = 0;
+        if (*p == '*') {
+            suppress = 1;
+            p++;
+        }
+        while (*p >= '0' && *p <= '9') p++;
+        int has_length = 0;
+        while (*p && strchr("hlLjzt", *p)) {
+            has_length = 1;
+            p++;
+        }
+        if (!*p) break;
+        char conv = *p;
+        if (suppress) continue;
+        if (arg >= pending_params.count) break;
+        const char *ptr = pending_params.items[arg++];
+        if (has_length || (conv != 'd' && conv != 'i')) continue;
+        const char *var = address_target(ptr);
+        if (!var || strcmp(type_norm(var_type(func_name, var)), "int")) continue;
+        int off = local_offset(var);
+        if (off) {
+            INS("movsxd rax, dword [rbp-%d]", off);
+            INS("mov qword [rbp-%d], rax", off);
+        } else {
+            INS("movsxd rax, dword [rel %s]", var);
+            INS("mov qword [rel %s], rax", var);
+        }
+    }
+}
+
 static void gen_call(const Tac *t)
 {
     int ni = 0, nx = 0;
@@ -373,6 +425,7 @@ static void gen_call(const Tac *t)
         if (type_is_floating(t->type)) store_xmm0(t->res);
         else store_rax(t->res);
     }
+    if (!strcmp(t->a1, "scanf")) widen_scanf_ints();
     pending_params.count = 0;
 }
 
@@ -488,6 +541,9 @@ static int gen_function(const TacList *list, int start)
     }
     int end = start + 1;
     while (end < list->count && list->items[end].kind != T_ENDFUNC) end++;
+    func_list = list;
+    func_start = start;
+    func_end = end;
     for (int i = start + 1; i < end; i++) {
         const Tac *t = &list->items[i];
         if (t->kind == T_LABEL || t->kind == T_GOTO) continue;
