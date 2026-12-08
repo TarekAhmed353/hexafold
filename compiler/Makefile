@@ -12,6 +12,7 @@ else
     FLEX   = flex
     BISON  = bison
     TARGET = hexc
+    CFLAGS += -D_POSIX_C_SOURCE=200809L
     LINK   = $(CC) -o $(TARGET) $(OBJS) -static || $(CC) -o $(TARGET) $(OBJS)
     CLEAN  = rm -rf $(BUILD) $(TARGET)
 endif
