@@ -48,10 +48,15 @@ function TableShell({ children, maxHeight = "max-h-80" }: { children: React.Reac
   );
 }
 
+const TOKEN_LIMIT = 2000;
+
 export function LexicalView({ data }: { data: Phases["lexical"] }) {
   return (
     <div>
       <ErrorList errors={data.errors} />
+      {data.tokens.length > TOKEN_LIMIT && (
+        <p className="mb-2 text-[12px] text-amber">Showing the first {TOKEN_LIMIT} of {data.tokens.length} tokens.</p>
+      )}
       {data.tokens.length === 0 ? (
         <Empty>No tokens.</Empty>
       ) : (
@@ -65,7 +70,7 @@ export function LexicalView({ data }: { data: Phases["lexical"] }) {
             </tr>
           </thead>
           <tbody>
-            {data.tokens.map((t) => (
+            {data.tokens.slice(0, TOKEN_LIMIT).map((t) => (
               <tr key={t.index} className="hover:bg-leaf-wash/50">
                 <td className={cn(td, "font-mono text-muted-ink")}>{t.index}</td>
                 <td className={cn(td, "font-mono text-muted-ink")}>

@@ -94,6 +94,12 @@ static char *fold_binary(const char *op, const char *a, const char *b)
         if (fl || ib == 0) return NULL;
         return format_number(0, ia % ib, 0);
     }
+    if (!strcmp(op, "**")) {
+        if (fl || ib < 0 || ib > 62) return NULL;
+        long r = 1;
+        for (long k = 0; k < ib; k++) r *= ia;
+        return format_number(0, r, 0);
+    }
     int r;
     if (!strcmp(op, "<")) r = fl ? da < db : ia < ib;
     else if (!strcmp(op, ">")) r = fl ? da > db : ia > ib;

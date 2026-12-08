@@ -113,6 +113,14 @@ int const_value(const char *s, int *is_float, long *ival, double *dval)
     }
     const char *p = s;
     if (*p == '-') p++;
+    if (p[0] == '0' && (p[1] == 'x' || p[1] == 'X') && isxdigit((unsigned char)p[2])) {
+        for (const char *q = p + 2; *q; q++)
+            if (!isxdigit((unsigned char)*q)) return 0;
+        *is_float = 0;
+        *ival = strtol(s, NULL, 16);
+        *dval = (double)*ival;
+        return 1;
+    }
     if (!isdigit((unsigned char)*p) && *p != '.') return 0;
     int saw_float = 0;
     for (const char *q = p; *q; q++) {
@@ -356,6 +364,21 @@ static void gen_stmt(Node *s)
         break;
     }
     case N_WHILE: {
+        if (s->text && !strcmp(s->text, "do")) {
+            char *l_body = new_label();
+            char *l_cond = new_label();
+            char *l_exit = new_label();
+            emit(T_LABEL, NULL, l_body, NULL, NULL, NULL);
+            push_loop(l_exit, l_cond);
+            gen_stmt(s->children[1]);
+            loop_top--;
+            emit(T_LABEL, NULL, l_cond, NULL, NULL, NULL);
+            char *c = gen_expr(s->children[0]);
+            emit(T_IFFALSE, NULL, l_exit, c, NULL, NULL);
+            emit(T_GOTO, NULL, l_body, NULL, NULL, NULL);
+            emit(T_LABEL, NULL, l_exit, NULL, NULL, NULL);
+            break;
+        }
         char *l_start = new_label();
         char *l_end = new_label();
         emit(T_LABEL, NULL, l_start, NULL, NULL, NULL);

@@ -355,9 +355,11 @@ static int yyreport_syntax_error(const yypcontext_t *ctx)
     int n = yypcontext_expected_tokens(ctx, expected, 64);
     int expects_semicolon = 0;
     int expects_paren = 0;
+    int expects_brace = 0;
     for (int i = 0; i < n; i++) {
         if (strcmp(yysymbol_name(expected[i]), "';'") == 0) expects_semicolon = 1;
         if (strcmp(yysymbol_name(expected[i]), "')'") == 0) expects_paren = 1;
+        if (strcmp(yysymbol_name(expected[i]), "'}'") == 0) expects_brace = 1;
     }
 
     char expected_text[256] = "";
@@ -370,7 +372,9 @@ static int yyreport_syntax_error(const yypcontext_t *ctx)
 
     if (!current_token) {
         int line = prev_token ? prev_token->line : 1;
-        if (n > 0)
+        if (expects_brace)
+            errors_add(&g_syntax_errors, line, "Missing '}' at end of file");
+        else if (n > 0 && n <= 4)
             errors_add(&g_syntax_errors, line, "Unexpected end of file, expected %s", expected_text);
         else
             errors_add(&g_syntax_errors, line, "Unexpected end of file");

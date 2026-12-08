@@ -291,6 +291,22 @@ static void gen_binary(const Tac *t)
         store_xmm0(t->res);
         return;
     }
+    if (!strcmp(op, "**")) {
+        static int pow_count;
+        int id = pow_count++;
+        load_int("r8", t->a1);
+        load_int("rcx", t->a2);
+        INS("mov rax, 1");
+        emitf(&text, ".pow%d:", id);
+        INS("cmp rcx, 0");
+        INS("jle .pow%d_end", id);
+        INS("imul rax, r8");
+        INS("dec rcx");
+        INS("jmp .pow%d", id);
+        emitf(&text, ".pow%d_end:", id);
+        store_rax(t->res);
+        return;
+    }
     load_int("rax", t->a1);
     load_int("rcx", t->a2);
     if (!strcmp(op, "+")) INS("add rax, rcx");
