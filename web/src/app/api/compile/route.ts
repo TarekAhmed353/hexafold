@@ -13,6 +13,12 @@ export const maxDuration = 30;
 const MAX_CODE_BYTES = 64 * 1024;
 const LANGUAGES: Language[] = ["c", "cpp", "java"];
 
+async function timedRoundTrip(run: () => Promise<Execution>): Promise<Execution> {
+  const started = performance.now();
+  const result = await run();
+  return { ...result, timeMs: Math.round(performance.now() - started) };
+}
+
 function badRequest(message: string, status = 400) {
   return Response.json({ error: message }, { status });
 }
@@ -42,7 +48,7 @@ export async function POST(request: Request) {
 
     const useJdoodle = Boolean(process.env.VERCEL);
     const execution: Promise<Execution> = useJdoodle
-      ? runJdoodle(language, code, stdin)
+      ? timedRoundTrip(() => runJdoodle(language, code, stdin))
       : runLocal(language, dir, sourceFile, className, stdin);
 
     const [hexc, result] = await Promise.all([runHexc(language, sourceFile), execution]);

@@ -105,7 +105,9 @@ export function ConsoleDrawer({ tab, onTab, stdin, onStdin, execution, running, 
                   {execution.stderr && <pre className="whitespace-pre-wrap break-words text-[#e0675d]">{execution.stderr}</pre>}
                   {!execution.stdout && !execution.stderr && !execution.unavailable && <p className="text-term-dim">(no output)</p>}
                   <p className="mt-2 border-t border-term-line pt-2 text-[11.5px] text-term-dim">
-                    exit code {execution.exitCode ?? "—"} · {execution.timeMs} ms · {RUNNER_LABEL[execution.runner]}
+                    exit code {execution.exitCode ?? "—"} · {execution.timeMs} ms
+                    {execution.runner === "jdoodle" ? " round trip" : ""}
+                    {execution.cpuMs ? ` · ${execution.cpuMs} ms CPU` : ""} · {RUNNER_LABEL[execution.runner]}
                   </p>
                 </>
               )}

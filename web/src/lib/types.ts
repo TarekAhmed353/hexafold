@@ -56,6 +56,7 @@ export interface Execution {
   stderr: string;
   exitCode: number | null;
   timeMs: number;
+  cpuMs?: number;
   runner: "local" | "jdoodle";
   note?: string;
   unavailable?: boolean;

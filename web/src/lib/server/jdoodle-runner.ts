@@ -65,9 +65,10 @@ export function classifyOutput(language: Language, raw: string, flags: Pick<Jdoo
   return { status: "ok" as ExecutionStatus, stdout: output, stderr: "" };
 }
 
-function cpuMs(value: JdoodleBody["cpuTime"], fallback: number) {
+export function cpuMs(value: JdoodleBody["cpuTime"]) {
   const seconds = typeof value === "number" ? value : parseFloat(value ?? "");
-  return Number.isFinite(seconds) ? Math.round(seconds * 1000) : fallback;
+  const ms = Number.isFinite(seconds) ? Math.round(seconds * 1000) : 0;
+  return ms > 0 ? ms : undefined;
 }
 
 export function mapJdoodleResponse(language: Language, httpStatus: number, body: JdoodleBody | null, elapsedMs: number): Execution {
@@ -83,10 +84,12 @@ export function mapJdoodleResponse(language: Language, httpStatus: number, body:
     return unavailable(`JDoodle could not run the program (${detail}). The compiler phases above still work.`, elapsedMs);
   }
   const result = classifyOutput(language, body.output ?? "", body);
+  const cpu = cpuMs(body.cpuTime);
   return {
     ...result,
     exitCode: result.status === "ok" ? 0 : null,
-    timeMs: cpuMs(body.cpuTime, elapsedMs),
+    timeMs: elapsedMs,
+    ...(cpu === undefined ? {} : { cpuMs: cpu }),
     runner: "jdoodle",
   };
 }
