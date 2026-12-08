@@ -1,0 +1,213 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-heading: var(--font-sans);
+
+  --color-paper: var(--paper);
+  --color-sheet: var(--sheet);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted-ink: var(--muted-ink);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-leaf: var(--leaf);
+  --color-leaf-ink: var(--leaf-ink);
+  --color-leaf-wash: var(--leaf-wash);
+  --color-amber: var(--amber);
+  --color-amber-wash: var(--amber-wash);
+  --color-rust: var(--rust);
+  --color-rust-wash: var(--rust-wash);
+  --color-term: var(--term);
+  --color-term-ink: var(--term-ink);
+  --color-term-line: var(--term-line);
+  --color-term-dim: var(--term-dim);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+}
+
+:root {
+  --paper: #f7f5ef;
+  --sheet: #fbfaf6;
+  --ink: #1c1f1a;
+  --ink-soft: #3a3f37;
+  --muted-ink: #6d7167;
+  --line: #dcd8cc;
+  --line-strong: #c4bfb0;
+  --leaf: #2f6b4f;
+  --leaf-ink: #f7f5ef;
+  --leaf-wash: #e3ece5;
+  --amber: #c98a1b;
+  --amber-wash: #f6ead2;
+  --rust: #b3261e;
+  --rust-wash: #f6dfdc;
+  --term: #141a16;
+  --term-ink: #d8ddd2;
+  --term-line: #2a332d;
+  --term-dim: #7f8a80;
+
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--sheet);
+  --card-foreground: var(--ink);
+  --popover: var(--sheet);
+  --popover-foreground: var(--ink);
+  --primary: var(--leaf);
+  --primary-foreground: var(--leaf-ink);
+  --secondary: #eeebe2;
+  --secondary-foreground: var(--ink);
+  --muted: #eeebe2;
+  --muted-foreground: var(--muted-ink);
+  --accent: var(--leaf-wash);
+  --accent-foreground: var(--ink);
+  --destructive: var(--rust);
+  --border: var(--line);
+  --input: var(--line-strong);
+  --ring: var(--leaf);
+  --radius: 6px;
+}
+
+.dark {
+  --paper: #0e1411;
+  --sheet: #121a16;
+  --ink: #e3e7de;
+  --ink-soft: #c2c8bd;
+  --muted-ink: #8a948b;
+  --line: #24302a;
+  --line-strong: #34433a;
+  --leaf: #4f9a74;
+  --leaf-ink: #0b110e;
+  --leaf-wash: #18291f;
+  --amber: #dba63f;
+  --amber-wash: #2a2312;
+  --rust: #e0675d;
+  --rust-wash: #2c1614;
+  --term: #090d0b;
+  --term-ink: #d8ddd2;
+  --term-line: #1f2823;
+  --term-dim: #76827a;
+
+  --secondary: #18211c;
+  --muted: #18211c;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html,
+  body {
+    height: 100%;
+  }
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+  }
+}
+
+.hf-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.hf-term-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--term-line) transparent;
+}
+
+.hf-dot {
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.hf-dot[data-running="true"] {
+  animation: hf-light 1.1s ease-in-out both;
+  animation-delay: calc(var(--i) * 140ms);
+}
+
+@keyframes hf-light {
+  0% {
+    background-color: var(--sheet);
+    border-color: var(--line-strong);
+    transform: scale(1);
+  }
+  35% {
+    background-color: var(--leaf);
+    border-color: var(--leaf);
+    transform: scale(1.35);
+  }
+  100% {
+    background-color: var(--leaf-wash);
+    border-color: var(--leaf);
+    transform: scale(1);
+  }
+}
+
+.hf-segment[data-running="true"] {
+  animation: hf-segment 1.1s ease-in-out both;
+  animation-delay: calc(var(--i) * 140ms);
+}
+
+@keyframes hf-segment {
+  0% {
+    opacity: 0.35;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.35;
+  }
+}
+
+.hf-error-line {
+  background: color-mix(in srgb, var(--rust) 10%, transparent);
+}
+
+.hf-error-glyph {
+  background: var(--rust);
+  width: 4px !important;
+  margin-left: 4px;
+  border-radius: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hf-dot[data-running="true"],
+  .hf-segment[data-running="true"] {
+    animation: none;
+  }
+}
+
+.font-mono,
+pre,
+code,
+kbd,
+textarea {
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}

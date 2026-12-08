@@ -1,0 +1,5 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "dnf install -y flex bison gcc make && npm install",
+  "buildCommand": "npm run build"
+}
