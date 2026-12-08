@@ -1,0 +1,11 @@
+node_modules/
+.next/
+web/bin/
+web/public/monaco/
+compiler/build/
+*.exe
+.env.local
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+compiler/hexc
