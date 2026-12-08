@@ -4,7 +4,7 @@ Hexafold is a web-based online compiler for C, C++ and Java. The name comes from
 
 Our own compiler, written with Flex, Bison and C, produces the phases. Real gcc, g++ and javac produce the program output. It runs locally on Windows for the viva and online on Vercel for the live link.
 
-On Vercel, the Flex/Bison compiler is built for Linux during Vercel's build step, so the live link shows the real phases too. Vercel has no gcc or Java at runtime, so on Vercel the program output comes from the Judge0 CE API. Locally it always uses my own gcc, g++ and javac.
+On Vercel, the Flex/Bison compiler is built for Linux during Vercel's build step, so the live link shows the real phases too. Vercel has no gcc or Java at runtime, so on Vercel the program output comes from the JDoodle Compiler API. Locally it always uses my own gcc, g++ and javac.
 
 Time limit: about 2 hours. Keep the language subset small. A working demo matters more than extra features.
 
@@ -21,7 +21,7 @@ Work on your own from step 1 to the last step. Do not stop to ask permission bet
 Only stop and notify me when you cannot continue without me. These are the only cases:
 
 1. Creating the GitHub repository or logging in to GitHub, if `gh` is not installed or not logged in.
-2. Getting the Judge0 API key: I must sign up on RapidAPI, subscribe to the free Basic plan of Judge0 CE, and paste the key into `web/.env.local`. Ask for this only when you reach the Judge0 part. Until then, keep building with local compilers.
+2. Getting the JDoodle credentials: I must sign up on JDoodle, open Compiler APIs on the free plan, and paste the client ID and client secret into `web/.env.local`. Ask for this only when you reach the JDoodle part. Until then, keep building with local compilers.
 3. Importing the GitHub repo into Vercel and adding the environment variables there (step 10).
 4. Anything that needs my password, an account, or payment.
 5. A failure you could not fix after several real attempts.
@@ -55,7 +55,7 @@ No Docker anywhere in this project.
 | Code editor | `@monaco-editor/react` loaded from the local `monaco-editor` package, not the CDN (the viva room may have no internet) |
 | Backend | One Next.js API route: `web/src/app/api/compile/route.ts` (no Express) |
 | Fonts | System fonts only. Do not use `next/font/google`. |
-| Running code online | Judge0 CE API through RapidAPI (free Basic plan, 50 submissions per day) |
+| Running code online | JDoodle Compiler API (free plan, 20 runs per day) |
 | Deployment | Vercel (Root Directory: `web`) |
 
 ## Folder structure
@@ -174,11 +174,12 @@ Anything outside this subset gives a clear syntax error in the phases panel. The
      - Java: read the public class name, save the file as `<ClassName>.java`, run `javac`, then `java -cp <tmp> <ClassName>`
      - Pass `stdin` to the running program.
      - Limits: 5 second run timeout, 10 second compile timeout, 64 KB output cap. Kill a timed-out process with `taskkill /pid <pid> /T /F` so child processes die too.
-   - Judge0 runner (on Vercel): `POST https://judge0-ce.p.rapidapi.com/submissions?base64_encoded=true&wait=true` with headers `x-rapidapi-key` and `x-rapidapi-host`, sending `source_code`, `language_id` and `stdin` (all base64). Get the language IDs for C, C++ and Java from Judge0's `GET /languages` once and put them in a constant. Do not guess them. Judge0 runs Java as `Main`, so if the public class has another name, rename it to `Main` before sending and tell the user in the output. Map Judge0's status to our statuses and decode its base64 `stdout`, `stderr` and `compile_output`.
-   - If the Judge0 key is missing or Judge0 fails, still return the phases and show a clear message in the output console.
+   - JDoodle runner (on Vercel): `POST https://api.jdoodle.com/v1/execute` with JSON `{ clientId, clientSecret, script, stdin, language, versionIndex }`. Take the language codes and version indexes for C, C++ and Java from JDoodle's language list (https://www.jdoodle.com/docs/api/languages) and put them in a constant: `c` index 7 and `cpp` index 7 (GCC 15.2.1), `java` index 6 (JDK 26.0.2). JDoodle returns stdout and stderr mixed in one `output` field, so sort compile errors, runtime errors and timeouts out of it as well as possible. The console label says "runner: JDoodle".
+   - The free plan has 20 runs a day. When they run out (HTTP 429), show "Daily online run limit reached. Phases still work; run locally for unlimited output." in the console.
+   - If the credentials are missing or JDoodle fails, still return the phases and show a clear message in the output console.
 4. Code size cap: 64 KB.
 5. Delete the temp folder at the end.
-6. Return `{ phases, execution: { status, stdout, stderr, exitCode, timeMs, runner } }` where status is `ok`, `compile_error`, `runtime_error` or `timeout`, and runner is `local` or `judge0`. The console shows a small label saying which runner was used.
+6. Return `{ phases, execution: { status, stdout, stderr, exitCode, timeMs, runner } }` where status is `ok`, `compile_error`, `runtime_error` or `timeout`, and runner is `local` or `jdoodle`. The console shows a small label saying which runner was used.
 7. Set `export const maxDuration = 30` and `export const runtime = "nodejs"` in the route.
 
 ## The UI (must look clearly different from other students' projects)
@@ -220,7 +221,7 @@ So `npm run dev` always rebuilds the compiler first. During the viva: edit `lexe
 - Vercel project settings: Root Directory `web`, and keep "Include files outside the root directory in the Build Step" turned on, because the compiler source is in `../compiler`.
 - In `next.config.ts`, use `outputFileTracingIncludes` so `./bin/**` is bundled with the `/api/compile` route. Without this the binary will not exist at runtime.
 - The Makefile must detect the platform: Windows uses `win_flex`, `win_bison` and outputs `hexc.exe`; Linux uses `flex`, `bison` and outputs `hexc`. On Linux link with `-static` if it builds, otherwise a normal dynamic build is fine.
-- Environment variables (in `web/.env.local` locally and in Vercel project settings): `JUDGE0_API_KEY`, `JUDGE0_HOST=judge0-ce.p.rapidapi.com`. Commit only `.env.example`.
+- Environment variables (in `web/.env.local` locally and in Vercel project settings): `JDOODLE_CLIENT_ID`, `JDOODLE_CLIENT_SECRET`. Commit only `.env.example`.
 - `.gitignore` must exclude `node_modules`, `.next`, `web/bin/`, `compiler/build/`, `*.exe`, `.env.local`.
 - If the Vercel build fails on the `dnf` step or the binary is missing at runtime, fix it yourself first. Only notify me if it needs something in the Vercel dashboard.
 
@@ -237,7 +238,7 @@ So `npm run dev` always rebuilds the compiler first. During the viva: edit `lexe
 | 7 | Codegen, phase 06 | 10 min |
 | 8 | Sample programs, error line marks, timeline animation, dark mode, final tests in all 3 languages | 10 min |
 | 9 | `docs/VIVA_EDITS.md` and `README.md` | 5 min |
-| 10 | Judge0 runner (ask me for the key at this point), `vercel.json`, `next.config.ts` tracing, push to GitHub, then notify me to import the repo into Vercel and add the env variables | 15 min |
+| 10 | JDoodle runner (ask me for the credentials at this point), `vercel.json`, `next.config.ts` tracing, push to GitHub, then notify me to import the repo into Vercel and add the env variables | 15 min |
 
 ## docs/VIVA_EDITS.md (step 9)
 
@@ -258,4 +259,4 @@ A short practice guide that shows exactly which lines to change, and how to rebu
 - Each kind of error (lexical, syntax, semantic) shows in the right phase with the right line number
 - An infinite loop stops after 5 seconds with a timeout message
 - I can add a keyword to `lexer.l`, rebuild, and see it in the token table in under a minute
-- The Vercel link shows all six phases and runs a C, a C++ and a Java program through Judge0
+- The Vercel link shows all six phases and runs a C, a C++ and a Java program through JDoodle

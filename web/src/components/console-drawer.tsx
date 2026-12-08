@@ -20,6 +20,11 @@ const STATUS_TONE: Record<Execution["status"], string> = {
   timeout: "text-[#dba63f] border-[#dba63f]/40",
 };
 
+const RUNNER_LABEL: Record<Execution["runner"], string> = {
+  local: "local gcc / g++ / javac",
+  jdoodle: "JDoodle",
+};
+
 interface ConsoleDrawerProps {
   tab: ConsoleTab;
   onTab: (tab: ConsoleTab) => void;
@@ -57,10 +62,15 @@ export function ConsoleDrawer({ tab, onTab, stdin, onStdin, execution, running, 
           {running && <span className="animate-pulse">running…</span>}
           {!running && execution && (
             <>
-              <span className={cn("rounded-[3px] border px-1.5 py-px uppercase tracking-wider", STATUS_TONE[execution.status])}>
-                {STATUS_LABEL[execution.status]}
+              <span
+                className={cn(
+                  "rounded-[3px] border px-1.5 py-px uppercase tracking-wider",
+                  execution.unavailable ? "border-[#dba63f]/40 text-[#dba63f]" : STATUS_TONE[execution.status],
+                )}
+              >
+                {execution.unavailable ? "not run" : STATUS_LABEL[execution.status]}
               </span>
-              <span className="hidden sm:inline">runner: {execution.runner === "local" ? "local gcc / g++ / javac" : "Judge0 CE"}</span>
+              <span className="hidden sm:inline">runner: {RUNNER_LABEL[execution.runner]}</span>
             </>
           )}
           <button
@@ -93,9 +103,9 @@ export function ConsoleDrawer({ tab, onTab, stdin, onStdin, execution, running, 
                   {execution.note && <p className="mb-1 text-[#dba63f]">{execution.note}</p>}
                   {execution.stdout && <pre className="whitespace-pre-wrap break-words">{execution.stdout}</pre>}
                   {execution.stderr && <pre className="whitespace-pre-wrap break-words text-[#e0675d]">{execution.stderr}</pre>}
-                  {!execution.stdout && !execution.stderr && <p className="text-term-dim">(no output)</p>}
+                  {!execution.stdout && !execution.stderr && !execution.unavailable && <p className="text-term-dim">(no output)</p>}
                   <p className="mt-2 border-t border-term-line pt-2 text-[11.5px] text-term-dim">
-                    exit code {execution.exitCode ?? "—"} · {execution.timeMs} ms · {execution.runner}
+                    exit code {execution.exitCode ?? "—"} · {execution.timeMs} ms · {RUNNER_LABEL[execution.runner]}
                   </p>
                 </>
               )}

@@ -1,6 +1,6 @@
 # Hexafold
 
-Hexafold is an online compiler for a small subset of C, C++ and Java, built for CSE 415 Compiler Construction. You write code in the editor on the left. Our own compiler, `hexc`, runs it through six phases and shows each one in the timeline on the right. The real program output comes from gcc, g++ and javac (or Judge0 on the hosted version) and appears in the console at the bottom.
+Hexafold is an online compiler for a small subset of C, C++ and Java, built for CSE 415 Compiler Construction. You write code in the editor on the left. Our own compiler, `hexc`, runs it through six phases and shows each one in the timeline on the right. The real program output comes from gcc, g++ and javac (or the JDoodle Compiler API on the hosted version) and appears in the console at the bottom.
 
 The name comes from those six phases: lexical, syntax, semantic, intermediate code, optimization and code generation.
 
@@ -70,7 +70,7 @@ Code generation targets x86-64 NASM with the System V calling convention. Locals
 
 `POST /api/compile` with `{ "language": "c", "code": "...", "stdin": "..." }`.
 
-The route writes the code to a temp folder, then runs `hexc` and the real program at the same time. Locally it uses gcc, g++ or javac, with a 10 second compile limit, a 5 second run limit and a 64 KB output cap. A program that runs too long is killed with `taskkill /T /F` so child processes die too. On Vercel it sends the code to Judge0 CE instead. The response is `{ phases, execution }`, and `execution.runner` says which runner was used.
+The route writes the code to a temp folder, then runs `hexc` and the real program at the same time. Locally it uses gcc, g++ or javac, with a 10 second compile limit, a 5 second run limit and a 64 KB output cap. A program that runs too long is killed with `taskkill /T /F` so child processes die too. On Vercel it sends the code to the JDoodle Compiler API instead (C and C++ on GCC 15.2.1, Java on JDK 26). The response is `{ phases, execution }`, and `execution.runner` is `local` or `jdoodle`. The console shows which one ran the program.
 
 ## Deploying to Vercel
 
@@ -80,9 +80,13 @@ In the Vercel project settings:
 
 - Root Directory: `web`
 - keep "Include files outside the root directory in the Build Step" turned on, because the compiler source lives in `../compiler`
-- environment variables: `JUDGE0_API_KEY` (your RapidAPI key for Judge0 CE) and `JUDGE0_HOST=judge0-ce.p.rapidapi.com`
+- environment variables: `JDOODLE_CLIENT_ID` and `JDOODLE_CLIENT_SECRET`, from the Compiler APIs page of your JDoodle account
 
-For local testing of the Judge0 runner, copy `web/.env.example` to `web/.env.local` and fill in the key. Locally the app still uses your own compilers; Judge0 is only used when the `VERCEL` environment variable is set. The free Basic plan allows 50 submissions a day. If the key is missing or Judge0 fails, the phases still show and the console explains what went wrong.
+To keep a local copy of the credentials, copy `web/.env.example` to `web/.env.local` and fill in both values. Locally the app still uses your own compilers; JDoodle is only used when the `VERCEL` environment variable is set.
+
+The JDoodle free plan gives 20 runs a day, reset at 23:55 UTC. Once they are used up, the console says "Daily online run limit reached. Phases still work; run locally for unlimited output." The phases come from `hexc`, so they keep working with no limit. If the credentials are missing or wrong, or JDoodle can't be reached, the console explains what went wrong.
+
+JDoodle returns the program's output and its errors mixed in one field. The runner sorts them by looking for compiler error lines, Java exceptions, crash signals and JDoodle's timeout message, so the console can still say compile error, runtime error or timed out.
 
 ## Author
 

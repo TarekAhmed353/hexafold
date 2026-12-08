@@ -56,8 +56,9 @@ export interface Execution {
   stderr: string;
   exitCode: number | null;
   timeMs: number;
-  runner: "local" | "judge0";
+  runner: "local" | "jdoodle";
   note?: string;
+  unavailable?: boolean;
 }
 
 export interface CompileResponse {

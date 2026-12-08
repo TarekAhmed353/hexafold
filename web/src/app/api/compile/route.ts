@@ -5,7 +5,7 @@ import type { CompileResponse, Execution, Language } from "@/lib/types";
 import { runHexc } from "@/lib/server/hexc";
 import { javaClassName } from "@/lib/server/java";
 import { runLocal } from "@/lib/server/local-runner";
-import { runJudge0 } from "@/lib/server/judge0-runner";
+import { runJdoodle } from "@/lib/server/jdoodle-runner";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -40,9 +40,9 @@ export async function POST(request: Request) {
     const sourceFile = path.join(dir, fileName);
     await writeFile(sourceFile, code, "utf8");
 
-    const useJudge0 = Boolean(process.env.VERCEL);
-    const execution: Promise<Execution> = useJudge0
-      ? runJudge0(language, code, stdin)
+    const useJdoodle = Boolean(process.env.VERCEL);
+    const execution: Promise<Execution> = useJdoodle
+      ? runJdoodle(language, code, stdin)
       : runLocal(language, dir, sourceFile, className, stdin);
 
     const [hexc, result] = await Promise.all([runHexc(language, sourceFile), execution]);
