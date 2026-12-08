@@ -367,7 +367,8 @@ static void gen_call(const Tac *t)
         if (nx) INS("mov eax, %d", nx);
         else INS("xor eax, eax");
     }
-    INS("call %s", t->a1);
+    if (is_libc) INS("call %s wrt ..plt", t->a1);
+    else INS("call %s", t->a1);
     if (t->res) {
         if (type_is_floating(t->type)) store_xmm0(t->res);
         else store_rax(t->res);
@@ -378,7 +379,7 @@ static void gen_call(const Tac *t)
 static void call_printf(void)
 {
     used_printf = 1;
-    INS("call printf");
+    INS("call printf wrt ..plt");
 }
 
 static void gen_print(const Tac *t)
@@ -387,7 +388,7 @@ static void gen_print(const Tac *t)
     if (is_string_literal(t->a1) && !strcmp(t->a1, "\"\\n\"")) {
         used_putchar = 1;
         INS("mov edi, 10");
-        INS("call putchar");
+        INS("call putchar wrt ..plt");
         return;
     }
     if (!strcmp(type, "string")) {
@@ -451,7 +452,7 @@ static void gen_read(const Tac *t)
     if (off) INS("lea rsi, [rbp-%d]", off);
     else INS("lea rsi, [rel %s]", t->res);
     INS("xor eax, eax");
-    INS("call scanf");
+    INS("call scanf wrt ..plt");
 }
 
 static void add_local(const char *name)
