@@ -2,6 +2,8 @@
 
 Hexafold is a six-phase compiler for small subsets of C, C++ and Java. The compiler is written in C, with Flex generating the scanner and Bison generating an LALR(1) parser. It reads a source file and takes it all the way to x86-64 assembly. A Next.js web app sits on top: you write a program in the browser, press Compile & Run, and see what every phase produced along with the program's output.
 
+Try it at https://hexafold.vercel.app.
+
 Tarek Ahmed, Compiler Construction Lab, Department of CSE, Metropolitan University, Bangladesh.
 
 ## The six phases
