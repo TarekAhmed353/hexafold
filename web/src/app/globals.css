@@ -1,0 +1,145 @@
+@import "tailwindcss";
+
+/* Dark mode follows the data-theme attribute set on <html> (see layout.tsx) */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ---------- Hexafold colour tokens ---------- */
+:root {
+  color-scheme: light;
+
+  --hf-bg: #e9efed;
+  --hf-surface: #ffffff;
+  --hf-surface-2: #f4f7f6;
+  --hf-sunken: #fafcfb;
+  --hf-line: #d6e0dd;
+  --hf-line-strong: #bccbc7;
+
+  --hf-ink: #15232a;
+  --hf-muted: #55676d;
+  --hf-faint: #87979b;
+
+  --hf-primary: #0b7471;
+  --hf-primary-ink: #ffffff;
+  --hf-accent: #b8730f;
+  --hf-ok: #1c7f47;
+  --hf-err: #c0364b;
+
+  /* syntax colours used by token, AST, TAC and assembly views */
+  --hf-syn-kw: #2d55b0;
+  --hf-syn-id: #0b7471;
+  --hf-syn-lit: #a85a06;
+  --hf-syn-op: #8236a3;
+  --hf-syn-pre: #b8326f;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --hf-bg: #0c171b;
+  --hf-surface: #12222a;
+  --hf-surface-2: #162a32;
+  --hf-sunken: #0e1d23;
+  --hf-line: #213840;
+  --hf-line-strong: #2e4b54;
+
+  --hf-ink: #e2eeec;
+  --hf-muted: #93a9ab;
+  --hf-faint: #5f777b;
+
+  --hf-primary: #3cc8c1;
+  --hf-primary-ink: #04201f;
+  --hf-accent: #f1b54d;
+  --hf-ok: #52d28d;
+  --hf-err: #ff7d8d;
+
+  --hf-syn-kw: #8fb6ff;
+  --hf-syn-id: #63d8d0;
+  --hf-syn-lit: #f1b54d;
+  --hf-syn-op: #d59df2;
+  --hf-syn-pre: #ff92c3;
+}
+
+@theme inline {
+  --color-bg: var(--hf-bg);
+  --color-surface: var(--hf-surface);
+  --color-surface-2: var(--hf-surface-2);
+  --color-sunken: var(--hf-sunken);
+  --color-line: var(--hf-line);
+  --color-line-strong: var(--hf-line-strong);
+  --color-ink: var(--hf-ink);
+  --color-muted: var(--hf-muted);
+  --color-faint: var(--hf-faint);
+  --color-primary: var(--hf-primary);
+  --color-primary-ink: var(--hf-primary-ink);
+  --color-accent: var(--hf-accent);
+  --color-ok: var(--hf-ok);
+  --color-err: var(--hf-err);
+  --color-syn-kw: var(--hf-syn-kw);
+  --color-syn-id: var(--hf-syn-id);
+  --color-syn-lit: var(--hf-syn-lit);
+  --color-syn-op: var(--hf-syn-op);
+  --color-syn-pre: var(--hf-syn-pre);
+
+  --font-sans: "Instrument Sans Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "Cascadia Code", Consolas, ui-monospace, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--hf-bg);
+    color: var(--hf-ink);
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+
+  code,
+  pre,
+  textarea.code-font {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-variant-ligatures: none;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--hf-primary) 28%, transparent);
+  }
+}
+
+/* Hexagon segments light up one after another while compiling */
+@keyframes hf-fold {
+  0%,
+  100% {
+    opacity: 0.18;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+.hf-folding path {
+  animation: hf-fold 1.2s ease-in-out infinite;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--hf-line-strong);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

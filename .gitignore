@@ -1,0 +1,22 @@
+# Build artifacts and generated lexer/parser C files
+build/
+*.o
+*.exe
+/hexafold
+lex.yy.c
+parser.tab.c
+parser.tab.h
+*.tab.c
+*.tab.h
+*.output
+*.dot
+*.png
+*.tac
+*.pdf
+
+# Next.js web app artifacts
+web/node_modules/
+web/.next/
+web/out/
+*.tsbuildinfo
+.vscode/
