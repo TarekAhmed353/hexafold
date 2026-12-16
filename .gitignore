@@ -20,3 +20,6 @@ web/.next/
 web/out/
 *.tsbuildinfo
 .vscode/
+
+.vercel
+.env*
